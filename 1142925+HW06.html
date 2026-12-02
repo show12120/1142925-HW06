@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1142925+HW06</title>
+<style>
+:root{--bg:#e9eff1;--grid:#d5dfe3;--fg:#14232b;--mut:#5d717b;--x:#d6336c;--o:#0b7a75;--hl:#cfdde2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181c;--grid:#1b272d;--fg:#e6eef0;--mut:#8fa3ad;--x:#ff6b9a;--o:#4fd1c5;--hl:#22333b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10181c;--grid:#1b272d;--fg:#e6eef0;--mut:#8fa3ad;--x:#ff6b9a;--o:#4fd1c5;--hl:#22333b;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;display:flex;justify-content:center;color:var(--fg);font:16px/1.5 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+main{width:100%;max-width:420px;padding:28px 20px 36px;display:flex;flex-direction:column;align-items:center;gap:20px}
+h1{margin:0;font-size:34px;font-weight:800;line-height:1.1;letter-spacing:.01em;text-align:center}
+.sub{margin:4px 0 0;color:var(--mut);font-size:15px;text-align:center}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.seg{display:flex;width:100%;border:2px solid var(--fg);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg button{flex:1;padding:9px 4px;border:0;background:none;font-size:15px}
+.seg button+button{border-left:2px solid var(--fg)}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg);font-weight:600}
+#status{min-height:34px;font-size:22px;font-weight:700;text-align:center}
+.stage{position:relative;width:min(86vw,360px)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);width:100%;aspect-ratio:1;background:var(--bg);box-shadow:6px 6px 0 var(--hl)}
+.cell{border:0;border-right:5px solid var(--fg);border-bottom:5px solid var(--fg);background:none;padding:15%;color:inherit;border-radius:0}
+.cell:nth-child(3n){border-right:0}
+.cell:nth-child(n+7){border-bottom:0}
+.cell:disabled{cursor:default}
+.cell:not(:disabled):hover{background:var(--hl)}
+.cell.win{background:var(--hl)}
+.cell.X{color:var(--x)}
+.cell.O{color:var(--o)}
+.cell svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:10;stroke-linecap:round}
+.cell svg *{stroke-dasharray:1;animation:draw .28s ease-out}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.score{display:flex;width:100%;text-align:center}
+.score div{flex:1;padding:2px 4px}
+.score div+div{border-left:2px solid var(--grid)}
+.score b{display:block;font-size:30px;line-height:1.2}
+.score span{font-size:14px;color:var(--mut)}
+.actions{display:flex;gap:10px;width:100%}
+.actions button{flex:1;padding:10px;border:2px solid var(--fg);border-radius:10px;background:none;font-weight:600}
+.actions button:hover{background:var(--fg);color:var(--bg)}
+main{position:relative;z-index:1}
+h1{display:flex;align-items:center;justify-content:center;gap:12px}
+.gl{width:28px;height:28px;flex:none;fill:none;stroke-width:12;stroke-linecap:round}
+.gl.x{stroke:var(--x)}
+.gl.o{stroke:var(--o)}
+.gl *{stroke-dasharray:1;animation:draw .8s ease-out .2s both}
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg i{position:absolute;opacity:.13;animation:float 20s ease-in-out infinite alternate}
+.bg svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.stage::before{content:"";position:absolute;inset:-14px;pointer-events:none;--l:linear-gradient(var(--mut),var(--mut));background-image:var(--l),var(--l),var(--l),var(--l),var(--l),var(--l),var(--l),var(--l);background-repeat:no-repeat;background-size:18px 2px,2px 18px,18px 2px,2px 18px,18px 2px,2px 18px,18px 2px,2px 18px;background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%}
+.strike{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.strike line{stroke-width:8;stroke-linecap:round;stroke-dasharray:1;animation:draw .45s ease-out .1s both}
+.cell{position:relative}
+.board[data-turn=X] .cell:not(.X):not(.O){color:var(--x)}
+.board[data-turn=O] .cell:not(.X):not(.O){color:var(--o)}
+.cell:not(.X):not(.O)::before{content:"";position:absolute;inset:22%;opacity:0;pointer-events:none;transition:opacity .15s}
+.board[data-turn=X] .cell:not(.X):not(.O):not(:disabled):hover::before{opacity:.3;background:linear-gradient(45deg,transparent 45%,currentColor 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45% 55%,transparent 55%)}
+.board[data-turn=O] .cell:not(.X):not(.O):not(:disabled):hover::before{opacity:.3;border:8px solid currentColor;border-radius:50%}
+.cell svg{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.cell.win svg{animation:pulse .6s ease-in-out .3s 2}
+.stage.shake{animation:shake .45s}
+.bump{animation:bump .4s}
+.pop{animation:spring .3s}
+@keyframes pop{from{transform:scale(.55)}}
+@keyframes pulse{50%{transform:scale(1.14)}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes bump{40%{transform:scale(1.35)}}
+@keyframes spring{from{transform:scale(.9);opacity:.4}}
+@keyframes float{to{transform:translate(var(--dx),-44px) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" id="bg" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <h1><svg class="gl x" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M20 20L80 80M80 20L20 80"/></svg>1142925+HW06<svg class="gl o" viewBox="0 0 100 100" aria-hidden="true"><circle pathLength="1" cx="50" cy="50" r="32"/></svg></h1>
+    <p class="sub">井字棋 Tic-Tac-Toe</p>
+  </header>
+  <div class="seg" id="modes" role="group" aria-label="遊戲模式">
+    <button data-m="pvp" aria-pressed="true">雙人對戰</button>
+    <button data-m="easy" aria-pressed="false">電腦：簡單</button>
+    <button data-m="hard" aria-pressed="false">電腦：困難</button>
+  </div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div class="stage" id="stage"><div class="board" id="board"></div><svg class="strike" id="strike" viewBox="0 0 300 300" aria-hidden="true"></svg></div>
+  <div class="score">
+    <div><b id="sx">0</b><span id="lx">玩家 X</span></div>
+    <div><b id="sd">0</b><span>平手</span></div>
+    <div><b id="so">0</b><span id="lo">玩家 O</span></div>
+  </div>
+  <div class="actions">
+    <button id="again">再來一局</button>
+    <button id="reset">清除比分</button>
+  </div>
+</main>
+<script>
+const W=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const $=s=>document.querySelector(s);
+const MK={
+  X:'<svg viewBox="0 0 100 100"><path pathLength="1" d="M24 24L76 76M76 24L24 76"/></svg>',
+  O:'<svg viewBox="0 0 100 100"><circle pathLength="1" cx="50" cy="50" r="28"/></svg>'
+};
+let b,turn,over,busy,tk=0,mode='pvp',first='X',sc={X:0,D:0,O:0};
+const boardEl=$('#board'),cells=[];
+for(let i=0;i<9;i++){
+  const c=document.createElement('button');
+  c.className='cell';
+  c.onclick=()=>play(i);
+  boardEl.append(c);cells.push(c);
+}
+const name=p=>mode==='pvp'?'玩家 '+p:(p==='X'?'你 (X)':'電腦 (O)');
+function win(b){
+  for(const l of W){const[a,c,d]=l;if(b[a]&&b[a]===b[c]&&b[a]===b[d])return{w:b[a],l};}
+  return null;
+}
+function mm(b,p,d){
+  const r=win(b);
+  if(r)return r.w==='O'?10-d:d-10;
+  if(b.every(Boolean))return 0;
+  let best=p==='O'?-99:99;
+  for(let i=0;i<9;i++)if(!b[i]){
+    b[i]=p;
+    const s=mm(b,p==='X'?'O':'X',d+1);
+    b[i]=null;
+    best=p==='O'?Math.max(best,s):Math.min(best,s);
+  }
+  return best;
+}
+function cpuPick(){
+  const e=[];b.forEach((v,i)=>{if(!v)e.push(i)});
+  if(mode==='easy')return e[Math.random()*e.length|0];
+  let best=-99,m=[];
+  for(const i of e){
+    b[i]='O';const s=mm(b,'X',1);b[i]=null;
+    if(s>best){best=s;m=[i]}else if(s===best)m.push(i);
+  }
+  return m[Math.random()*m.length|0];
+}
+function render(){
+  const r=win(b);
+  cells.forEach((c,i)=>{
+    const v=b[i]||'';
+    c.className='cell'+(v?' '+v:'')+(r&&r.l.includes(i)?' win':'');
+    if(c.dataset.v!==v){c.dataset.v=v;c.innerHTML=v?MK[v]:'';}
+    c.disabled=over||!!v||busy;
+    c.setAttribute('aria-label','第 '+(i+1)+' 格'+(v?'，'+v:''));
+  });
+  boardEl.dataset.turn=turn;
+  const t=r?name(r.w)+' 獲勝！':over?'平手':busy?'電腦思考中…':'輪到 '+name(turn),st=$('#status');
+  if(st.textContent!==t){st.textContent=t;flash(st,'pop');}
+  [['#sx',sc.X],['#sd',sc.D],['#so',sc.O]].forEach(([s,v])=>{const e=$(s);if(e.textContent!=v){e.textContent=v;flash(e,'bump');}});
+  $('#lx').textContent=mode==='pvp'?'玩家 X':'你 (X)';
+  $('#lo').textContent=mode==='pvp'?'玩家 O':'電腦 (O)';
+}
+function flash(e,c){e.classList.remove(c);void e.offsetWidth;e.classList.add(c);}
+function strike(r,v){
+  const c=i=>[(i%3)*100+50,(i/3|0)*100+50],a=c(r.l[0]),z=c(r.l[2]);
+  const dx=z[0]-a[0],dy=z[1]-a[1],n=Math.hypot(dx,dy),ux=dx/n*28,uy=dy/n*28;
+  $('#strike').innerHTML='<line pathLength="1" x1="'+(a[0]-ux)+'" y1="'+(a[1]-uy)+'" x2="'+(z[0]+ux)+'" y2="'+(z[1]+uy)+'" style="stroke:var('+v+')"/>';
+}
+const fx=$('#fx'),g=fx.getContext('2d');
+let P=[],run=false;
+const dpr=()=>window.devicePixelRatio||1;
+function fit(){fx.width=innerWidth*dpr();fx.height=innerHeight*dpr();}
+addEventListener('resize',fit);fit();
+function confetti(col){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const r=boardEl.getBoundingClientRect(),d=dpr(),cx=(r.left+r.width/2)*d,cy=(r.top+r.height/2)*d;
+  const cols=[col,'#f5b700','#2b7de9','#ff8a5b','#9be564'];
+  for(let i=0;i<90;i++){
+    const a=Math.random()*Math.PI*2,s=(4+Math.random()*9)*d;
+    P.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5*d,w:(6+Math.random()*6)*d,h:(4+Math.random()*5)*d,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],l:0});
+  }
+  if(!run){run=true;requestAnimationFrame(tick);}
+}
+function tick(){
+  g.clearRect(0,0,fx.width,fx.height);
+  P=P.filter(p=>p.l<120&&p.y<fx.height+40);
+  for(const p of P){
+    p.l++;p.vy+=.35*dpr();p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+    g.save();g.translate(p.x,p.y);g.rotate(p.r);
+    g.globalAlpha=Math.min(1,(120-p.l)/30);g.fillStyle=p.c;
+    g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore();
+  }
+  if(P.length)requestAnimationFrame(tick);else{run=false;g.clearRect(0,0,fx.width,fx.height);}
+}
+function celebrate(r){
+  const v=r.w==='X'?'--x':'--o';
+  strike(r,v);
+  if(mode==='pvp'||r.w==='X')confetti(getComputedStyle(document.documentElement).getPropertyValue(v).trim());
+  else flash($('#stage'),'shake');
+}
+const bg=$('#bg');
+for(let i=0;i<12;i++){
+  const e=document.createElement('i'),k=i%2?'O':'X',s=26+Math.random()*44;
+  e.innerHTML=MK[k];
+  e.style.cssText='left:'+Math.random()*92+'%;top:'+Math.random()*92+'%;width:'+s+'px;height:'+s+'px;color:var(--'+(k==='X'?'x':'o')+');--dx:'+(Math.random()-.5)*80+'px;--r:'+(Math.random()-.5)*90+'deg;animation-duration:'+(14+Math.random()*14)+'s;animation-delay:-'+Math.random()*14+'s';
+  bg.append(e);
+}
+function maybeCpu(){
+  if(mode==='pvp'||over||turn!=='O')return;
+  busy=true;render();
+  const t=tk;
+  setTimeout(()=>{if(t!==tk)return;busy=false;place(cpuPick());},420);
+}
+function place(i){
+  b[i]=turn;
+  const r=win(b);
+  if(r){over=true;sc[r.w]++;celebrate(r);}
+  else if(b.every(Boolean)){over=true;sc.D++;}
+  else turn=turn==='X'?'O':'X';
+  render();maybeCpu();
+}
+function play(i){if(over||busy||b[i])return;place(i);}
+function newRound(){
+  tk++;$('#strike').innerHTML='';
+  b=Array(9).fill(null);over=false;busy=false;
+  turn=first;first=first==='X'?'O':'X';
+  render();maybeCpu();
+}
+document.querySelectorAll('#modes button').forEach(btn=>{
+  btn.onclick=()=>{
+    mode=btn.dataset.m;
+    document.querySelectorAll('#modes button').forEach(x=>x.setAttribute('aria-pressed',x===btn));
+    sc={X:0,D:0,O:0};first='X';newRound();
+  };
+});
+$('#again').onclick=newRound;
+$('#reset').onclick=()=>{sc={X:0,D:0,O:0};first='X';newRound();};
+newRound();
+</script>
+</body>
+</html>
